@@ -1,0 +1,33 @@
+services:
+  app:
+    build: ./app
+    image: yashbarjatya22/cats-dogs:compose-v1
+    ports:
+      - "3002:3000"
+    environment:
+      PORT: "3000"
+      MONGO_URL: mongodb://mongo:27017/catsdogs
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - catsdogs_net
+
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - catsdogs_net
+
+volumes:
+  mongo_data:
+
+networks:
+  catsdogs_net:
+    driver: bridge

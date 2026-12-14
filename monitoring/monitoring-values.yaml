@@ -1,0 +1,32 @@
+prometheus-node-exporter:
+  hostRootFsMount:
+    mountPropagation: None
+prometheus:
+  prometheusSpec:
+    retention: 1d
+    additionalScrapeConfigs:
+      - job_name: cats-dogs-kube-state-exporter
+        scrape_interval: 15s
+        static_configs:
+          - targets:
+              - monitoring-kube-state-metrics.monitoring.svc.cluster.local:8080
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: no-notification
+      group_by: ['alertname']
+      group_wait: 5s
+      group_interval: 30s
+      repeat_interval: 1h
+      routes:
+        - receiver: operations-webhook
+          matchers:
+            - 'team="operations"'
+    receivers:
+      - name: no-notification
+      - name: operations-webhook
+        webhook_configs:
+          - url: http://ops-alert-receiver.monitoring.svc.cluster.local:8080/alerts
+            send_resolved: true

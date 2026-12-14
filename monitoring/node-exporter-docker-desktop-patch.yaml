@@ -1,0 +1,9 @@
+spec:
+  template:
+    spec:
+      containers:
+        - name: node-exporter
+          volumeMounts:
+            - name: root
+              mountPath: /host/root
+              mountPropagation: None
