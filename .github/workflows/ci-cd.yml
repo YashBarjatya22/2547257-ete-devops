@@ -1,0 +1,51 @@
+name: Cats vs Dogs CI CD
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-publish-deploy:
+    runs-on: [self-hosted, Windows, X64]
+    defaults:
+      run:
+        shell: powershell
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies and check application
+        working-directory: app
+        run: |
+          npm install --ignore-scripts --no-audit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check server.js
+
+      - name: Run automated tests
+        working-directory: app
+        run: npm test
+
+      - name: Build versioned Docker image
+        run: docker build -t "yashbarjatya22/cats-dogs:${{ github.sha }}" .\app
+
+      - name: Publish image to Docker Hub
+        run: docker push "yashbarjatya22/cats-dogs:${{ github.sha }}"
+
+      - name: Deploy image to Docker Desktop Kubernetes
+        run: |
+          $context = kubectl config current-context
+          if ($context -ne "docker-desktop") { throw "Expected docker-desktop context; found $context" }
+          $image = "yashbarjatya22/cats-dogs:${{ github.sha }}"
+          kubectl set image deployment/cats-vs-dogs "cats-vs-dogs=$image"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          kubectl rollout status deployment/cats-vs-dogs --timeout=180s
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actual = kubectl get deployment cats-vs-dogs -o jsonpath="{.spec.template.spec.containers[0].image}"
+          if ($actual -ne $image) { throw "Deployed image does not match $image" }
+          kubectl get deployment cats-vs-dogs
+          kubectl get pods -l app=cats-vs-dogs
+
