@@ -1,0 +1,67 @@
+{
+    "uid":  "cats-dogs-ete",
+    "title":  "Cats vs Dogs | DevOps ETE",
+    "tags":  [
+                 "MCA523-5"
+             ],
+    "schemaVersion":  39,
+    "version":  1,
+    "refresh":  "5s",
+    "time":  {
+                 "from":  "now-15m",
+                 "to":  "now"
+             },
+    "panels":  [
+                   {
+                       "id":  1,
+                       "title":  "Available Pods",
+                       "type":  "stat",
+                       "gridPos":  {
+                                       "x":  0,
+                                       "y":  0,
+                                       "w":  8,
+                                       "h":  8
+                                   },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "expr":  "max(kube_deployment_status_replicas_available{namespace=\"default\",deployment=\"cats-vs-dogs\"})"
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  2,
+                       "title":  "Desired Pods",
+                       "type":  "stat",
+                       "gridPos":  {
+                                       "x":  8,
+                                       "y":  0,
+                                       "w":  8,
+                                       "h":  8
+                                   },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "expr":  "max(kube_deployment_spec_replicas{namespace=\"default\",deployment=\"cats-vs-dogs\"})"
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  3,
+                       "title":  "Updated Pods",
+                       "type":  "stat",
+                       "gridPos":  {
+                                       "x":  16,
+                                       "y":  0,
+                                       "w":  8,
+                                       "h":  8
+                                   },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "expr":  "max(kube_deployment_status_replicas_updated{namespace=\"default\",deployment=\"cats-vs-dogs\"})"
+                                       }
+                                   ]
+                   }
+               ]
+}

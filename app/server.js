@@ -12,6 +12,27 @@ function createServer() {
       return;
     }
 
+    if (request.method === "GET" && pathname === "/db-health") {
+      if (!process.env.MONGO_URL) {
+        response.writeHead(503, { "content-type": "application/json" });
+        response.end(JSON.stringify({ status: "unconfigured" }));
+        return;
+      }
+      const { MongoClient } = require("mongodb");
+      const client = new MongoClient(process.env.MONGO_URL, { serverSelectionTimeoutMS: 3000 });
+      client.connect()
+        .then(() => client.db("catsdogs").command({ ping: 1 }))
+        .then(() => {
+          response.writeHead(200, { "content-type": "application/json" });
+          response.end(JSON.stringify({ status: "ok", database: "mongodb" }));
+        })
+        .catch(() => {
+          response.writeHead(503, { "content-type": "application/json" });
+          response.end(JSON.stringify({ status: "error" }));
+        })
+        .finally(() => client.close());
+      return;
+    }
     if (request.method === "GET" && pathname === "/") {
       response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       response.end(
@@ -36,3 +57,4 @@ if (require.main === module) {
 }
 
 module.exports = createServer;
+
