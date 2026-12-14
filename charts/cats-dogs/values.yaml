@@ -1,0 +1,8 @@
+replicaCount: 1
+image:
+  repository: yashbarjatya22/cats-dogs
+  tag: v3
+config:
+  appMode: exam-upgraded
+  votingEnabled: "true"
+existingSecret: cats-dogs-db

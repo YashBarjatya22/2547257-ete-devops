@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cats-dogs-config
+data:
+  APP_MODE: "exam-demo"
+  VOTING_ENABLED: "true"

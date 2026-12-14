@@ -1,0 +1,14 @@
+{
+  "name": "cats-vs-dogs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small Cats vs Dogs web service scaffold",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cats-dogs
+description: Cats vs Dogs application for MCA523-5 DevOps
+type: application
+version: 0.1.0
+appVersion: "1.0.1"
